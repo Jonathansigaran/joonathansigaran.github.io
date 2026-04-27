@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cumpleaños Cinematográfico</title>
+
+<!-- 💖 FUENTE ROMÁNTICA -->
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+    font-family: 'Segoe UI', sans-serif;
+    overflow-x:hidden;
+    overflow-y:auto;
+    background:black;
+    color:white;
+    text-align:center;
+}
+
+/* INTRO */
+#intro{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:black;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:10;
+}
+
+#contador{
+    font-size:60px;
+    animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.3);}
+    100%{transform:scale(1);}
+}
+
+/* CONTENIDO */
+#contenido{
+    display:none;
+    padding:15px;
+    min-height:200vh;
+}
+
+/* GALAXIA */
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+/* CARRUSEL 3D */
+.slider{
+    margin:40px auto;
+    width:200px;
+    height:250px;
+    perspective:1000px;
+}
+
+.carousel{
+    width:100%;
+    height:100%;
+    position:relative;
+    transform-style:preserve-3d;
+    animation:rotar 20s infinite linear;
+}
+
+.carousel img{
+    position:absolute;
+    width:100%;
+    height:100%;
+    border-radius:15px;
+    object-fit:cover;
+}
+
+.carousel img:nth-child(1){ transform: rotateY(0deg) translateZ(300px); }
+.carousel img:nth-child(2){ transform: rotateY(72deg) translateZ(300px); }
+.carousel img:nth-child(3){ transform: rotateY(144deg) translateZ(300px); }
+.carousel img:nth-child(4){ transform: rotateY(216deg) translateZ(300px); }
+.carousel img:nth-child(5){ transform: rotateY(288deg) translateZ(300px); }
+
+@keyframes rotar{
+    from{ transform: rotateY(0deg); }
+    to{ transform: rotateY(360deg); }
+}
+
+/* 💖 TEXTO MEJORADO */
+#texto{
+    margin-top:20px;
+    font-size:60px;
+    min-height:140px;
+    font-family: 'Dancing Script', cursive;
+    line-height:1.6;
+    padding:10px;
+}
+
+/* CORAZONES */
+.corazon{
+    position:absolute;
+    color:red;
+    font-size:20px;
+    animation:flotar 5s linear infinite;
+}
+
+@keyframes flotar{
+    from{transform:translateY(100vh);}
+    to{transform:translateY(-10vh);}
+}
+</style>
+</head>
+
+<body>
+
+<div id="intro">
+    <h1>🎬 Preparando sorpresa...</h1>
+    <div id="contador">3</div>
+</div>
+
+<audio id="musica" loop autoplay muted>
+    <source src="New West - Those Eyes (Lyrics).mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="galaxia"></canvas>
+
+<div id="contenido">
+
+    <h1>🎂 Feliz Cumpleaños mi yayi 🎂</h1>
+
+    <div class="slider">
+        <div class="carousel">
+            <img src="/IMG/1.jpeg">
+            <img src="/IMG/2.jpeg">
+            <img src="/IMG/3.jpeg">
+            <img src="/IMG/4.jpeg">
+            <img src="/IMG/5.jpeg">
+        </div>
+    </div>
+
+    <div id="texto"></div>
+
+</div>
+
+<script>
+// CUENTA REGRESIVA
+let c = 3;
+let contador = document.getElementById("contador");
+
+let intervalo = setInterval(()=>{
+    c--;
+    contador.innerText = c;
+    if(c==0){
+        clearInterval(intervalo);
+        document.getElementById("intro").style.display="none";
+        document.getElementById("contenido").style.display="block";
+
+        let musica = document.getElementById("musica");
+        
+        musica.muted = false
+
+        let playPromise = musica.play();
+
+        if (playPromise !== undefined) {
+            playPromise.catch(() => {
+                document.body.addEventListener("touchstart", () => musica.play(), { once: true });
+                document.body.addEventListener("click", () => musica.play(), { once: true });
+            });
+        }
+
+        escribirTexto();
+        corazones();
+        fuegos();
+    }
+},1000);
+
+// 💖 TEXTO MÁS LENTO
+let mensaje="Hoy es un dia especil hoy es tu cumpleaños mi yayi... ✨ Espero que hoy la pases bien recuerda nunca estas estas solas me tienes ami pero que siempre esta la par tuya es Diosito el que siempre esta a tu lado no te sistas muy sola JAJAJAJAJ eres la mejor persona que e conocido en este mundo que seria de mi si tu no tuvieras ahi siempre estas en las buenas y en las malas . te quello muchio mi yayi te amo Feliz cumpleaños mi punguita  🎂💖";
+let i=0;
+function escribirTexto(){
+    if(i<mensaje.length){
+        document.getElementById("texto").innerHTML+=mensaje.charAt(i);
+        i++;
+        setTimeout(escribirTexto,90); // 👈 MÁS LENTO
+    }
+}
+
+// GALAXIA
+let canvas=document.getElementById("galaxia");
+let ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let estrellas=[];
+for(let i=0;i<200;i++){
+    estrellas.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height});
+}
+
+function dibujar(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="white";
+    estrellas.forEach(e=>{
+        ctx.fillRect(e.x,e.y,2,2);
+        e.y+=0.5;
+        if(e.y>canvas.height)e.y=0;
+    });
+    requestAnimationFrame(dibujar);
+}
+dibujar();
+
+// CORAZONES
+function corazones(){
+    setInterval(()=>{
+        let c=document.createElement("div");
+        c.className="corazon";
+        c.innerHTML="💖";
+        c.style.left=Math.random()*100+"vw";
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(),5000);
+    },300);
+}
+
+// FUEGOS
+function fuegos(){
+    setInterval(()=>{
+        let x=Math.random()*canvas.width;
+        let y=Math.random()*canvas.height/2;
+        ctx.fillStyle="hsl("+Math.random()*360+",100%,50%)";
+        ctx.beginPath();
+        ctx.arc(x,y,5,0,Math.PI*2);
+        ctx.fill();
+    },500);
+}
+</script>
+
+</body>
+</html>
